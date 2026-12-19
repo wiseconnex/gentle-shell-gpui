@@ -3,7 +3,7 @@
 mod app;
 mod cli;
 mod features;
-// Fork-local Wise Code branding (one small module, easy to rebase).
+// Fork-local wise flow branding (one small module, easy to rebase).
 mod fork_branding;
 mod platform;
 mod shared;

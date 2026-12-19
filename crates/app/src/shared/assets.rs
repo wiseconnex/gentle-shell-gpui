@@ -354,7 +354,7 @@ pub struct AppAssets;
 
 impl AssetSource for AppAssets {
     fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
-        // Fork: Wise Code's own 4-petal mark (fork_branding.rs).
+        // Fork: wise flow's own 4-petal mark (fork_branding.rs).
         if path == crate::fork_branding::MARK_PATH {
             return Ok(Some(Cow::Borrowed(crate::fork_branding::MARK_SVG)));
         }

@@ -1,4 +1,4 @@
-//! Render: the full-window frame with its glow, the Wise Code hero mark
+//! Render: the full-window frame with its glow, the wise flow hero mark
 //! fading in, the heading, the install sequence, and the footer. ↵ is the
 //! main button.
 

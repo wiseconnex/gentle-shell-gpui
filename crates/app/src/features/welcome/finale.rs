@@ -1,4 +1,4 @@
-//! The entrance after Continue, in three beats: Wise Code's hero mark fades
+//! The entrance after Continue, in three beats: wise flow's hero mark fades
 //! in again in slow motion, the kisses blow that float up and pop, then
 //! "Sexyyyy" springs in letter by letter, the y's stretching one after
 //! another. The screen then dissolves into the app. Paint and layout only;

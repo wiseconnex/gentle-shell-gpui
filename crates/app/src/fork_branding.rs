@@ -1,4 +1,4 @@
-//! Fork-local Wise Code branding, the whole of it in one small module so a
+//! Fork-local wise flow branding, the whole of it in one small module so a
 //! future rebase reapplies it by hand: the product display name, the gold
 //! brand accent, and the 4-petal mark that draws where the upstream banner
 //! drew the Gentle Shell pixel rose and the pixel "Gentle Shell" wordmark
@@ -8,13 +8,13 @@
 //! Gentle Shell engine strings (the backend is still Gentle Shell), the
 //! macOS bundle and update paths, and the `<config>/Gentle Shell` data
 //! directory, which stays put so existing settings keep loading. GPUI text
-//! rendering can't gradient a wordmark, so "Wise Code" draws flat in the
+//! rendering can't gradient a wordmark, so "wise flow" draws flat in the
 //! gold accent.
 
 use gpui_kit::*;
 
 /// The fork's product display name: window title and app menu.
-pub const PRODUCT_NAME: &str = "Wise Code";
+pub const PRODUCT_NAME: &str = "wise flow";
 
 /// The asset path of the fork's 4-petal mark, served from
 /// [`AppAssets`](crate::shared::assets::AppAssets).
