@@ -358,6 +358,12 @@ impl AssetSource for AppAssets {
         if path == crate::fork_branding::MARK_PATH {
             return Ok(Some(Cow::Borrowed(crate::fork_branding::MARK_SVG)));
         }
+        // Fork: the official wise flow SVG wordmark the hero draws.
+        if path == crate::fork_branding::WORDMARK_PATH {
+            return Ok(Some(Cow::Borrowed(
+                crate::fork_branding::WORDMARK_SVG,
+            )));
+        }
         if let Some(bytes) = ExtraIcons.load(path)? {
             return Ok(Some(bytes));
         }
@@ -419,6 +425,17 @@ mod tests {
             .load(&path)
             .unwrap()
             .expect("Accept all icon is bundled");
+        assert!(std::str::from_utf8(&svg).unwrap().contains("<svg"));
+    }
+
+    #[test]
+    fn fork_wordmark_is_embedded() {
+        // The hero draws the official SVG wordmark, not text: a missing asset
+        // compiles but paints an empty hero.
+        let svg = AppAssets
+            .load(crate::fork_branding::WORDMARK_PATH)
+            .unwrap()
+            .expect("fork wordmark is bundled");
         assert!(std::str::from_utf8(&svg).unwrap().contains("<svg"));
     }
 
