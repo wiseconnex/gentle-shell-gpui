@@ -1,6 +1,6 @@
-//! Render: the full-window frame with its glow, the banner writing itself in
-//! (green once everything required is ready), the heading, the install
-//! sequence, and the footer. ↵ is the main button.
+//! Render: the full-window frame with its glow, the Wise Code hero mark
+//! fading in, the heading, the install sequence, and the footer. ↵ is the
+//! main button.
 
 use crate::shared::button::ActionButton;
 use gpui_kit::assets::IconName;
@@ -9,7 +9,8 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 use super::{AFTER_INTRO, WelcomeView, finale};
-use crate::shared::banner::{Palette, WRITE, banner};
+use crate::fork_branding::hero_mark;
+use crate::shared::banner::WRITE;
 use crate::shared::language;
 use crate::shared::ui;
 use crate::shared::ui::ScrollArea as _;
@@ -18,30 +19,28 @@ use crate::shared::ui::ScrollArea as _;
 /// visible above the screen; on macOS the screen fills the window under the
 /// native traffic lights.
 const TITLE_BAR: f32 = 36.;
-/// The banner is ~175 px wide per unit of scale.
+/// The hero lockup is sized per unit of scale (as the banner was).
 const BANNER_SCALE: f32 = 2.6;
 
 impl WelcomeView {
     fn render_banner(&self, ready: bool) -> AnyElement {
-        let mut config = self.banner;
         if ready {
-            // Everything required is in place: the rose blooms green.
-            config.palette = Palette::Green;
+            // Everything required is in place: the mark pops in.
             return ui::pop_in(
                 "welcome-banner-ready",
-                div().child(banner(config, BANNER_SCALE, 1.)),
+                div().child(hero_mark(BANNER_SCALE, 1.)),
             )
             .into_any_element();
         }
         if self.intro_done {
             return div()
-                .child(banner(config, BANNER_SCALE, 1.))
+                .child(hero_mark(BANNER_SCALE, 1.))
                 .into_any_element();
         }
-        // Linear: the banner paces its own bloom and handwriting.
+        // Linear: the mark fades in at the banner's own pace (WRITE).
         div()
             .with_animation("welcome-banner", Animation::new(WRITE), move |el, t| {
-                el.child(banner(config, BANNER_SCALE, t))
+                el.child(hero_mark(BANNER_SCALE, t))
             })
             .into_any_element()
     }
@@ -199,7 +198,7 @@ impl Render for WelcomeView {
         if entrance {
             // The entrance, then the screen dissolves into the app.
             return root
-                .child(finale::render(self.banner))
+                .child(finale::render())
                 .with_animation(
                     "welcome-dissolve",
                     Animation::new(finale::FINALE),

@@ -2,6 +2,10 @@
 
 pub mod assets;
 pub mod backdrop;
+// Fork: Wise Code draws its own mark (`fork_branding`), so the untouched
+// upstream banner keeps its API even though the app no longer calls every
+// piece of it.
+#[allow(dead_code)]
 pub mod banner;
 pub mod button;
 pub mod command_key;

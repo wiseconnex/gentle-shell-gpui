@@ -334,7 +334,6 @@ pub struct SessionView {
     title_asked: Option<u64>,
     _title_task: Task<()>,
     active_shell: Option<usize>,
-    banner: crate::shared::banner::BannerConfig,
     banner_reveal: f32,
     _banner_anim: Task<()>,
     /// The conversation's virtualized list and its per-item display caches.
@@ -630,7 +629,6 @@ impl SessionView {
             _title_task: Task::ready(()),
             active_shell: None,
             credentials_reload: None,
-            banner: crate::shared::banner::read_config(&pi_rpc::resolve_homes().config),
             banner_reveal: 0.0,
             _banner_anim: Task::ready(()),
             list: view::TranscriptList::new(),

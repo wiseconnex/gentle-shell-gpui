@@ -1,17 +1,17 @@
-//! The entrance after Continue, in three beats: Gentle Shell's banner writes
-//! itself in again in slow motion, the rose blows pixel kisses (and a few
-//! hearts) that float up and pop, then "Sexyyyy" springs in letter by
-//! letter, the y's stretching one after another. The screen then dissolves
-//! into the app. Paint and layout only; it takes no input.
+//! The entrance after Continue, in three beats: Wise Code's hero mark fades
+//! in again in slow motion, the kisses blow that float up and pop, then
+//! "Sexyyyy" springs in letter by letter, the y's stretching one after
+//! another. The screen then dissolves into the app. Paint and layout only;
+//! it takes no input.
 
 use std::time::Duration;
 
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::*;
 
-use crate::shared::banner::{BannerConfig, banner};
 use crate::shared::kisses::{HEART, LIPS, noise, paint_sprite};
 use crate::shared::ui;
+use crate::fork_branding::hero_mark;
 
 /// From Continue to the app.
 pub(super) const FINALE: Duration = Duration::from_millis(5600);
@@ -108,15 +108,15 @@ fn kisses() -> impl IntoElement {
     )
 }
 
-/// The banner writing itself in again, slowly.
-fn letters(config: BannerConfig) -> impl IntoElement {
+/// The hero mark fading in again, slowly.
+fn letters() -> impl IntoElement {
     let total = FINALE.as_secs_f32();
     div().flex().items_center().justify_center().with_animation(
         "finale-letters",
         Animation::new(FINALE),
         move |el, t| {
             let reveal = ((t * total - LETTERS_AT) / LETTERS_FOR).clamp(0., 1.);
-            el.child(banner(config, BANNER_SCALE, reveal))
+            el.child(hero_mark(BANNER_SCALE, reveal))
         },
     )
 }
@@ -183,7 +183,7 @@ fn word() -> impl IntoElement {
 }
 
 /// The whole entrance.
-pub(super) fn render(config: BannerConfig) -> impl IntoElement {
+pub(super) fn render() -> impl IntoElement {
     v_flex()
         .size_full()
         .items_center()
@@ -197,7 +197,7 @@ pub(super) fn render(config: BannerConfig) -> impl IntoElement {
                 .flex()
                 .items_center()
                 .justify_center()
-                .child(letters(config))
+                .child(letters())
                 .child(kisses()),
         )
         .child(h_flex().items_center().gap_3().child(word()).child(stamp()))

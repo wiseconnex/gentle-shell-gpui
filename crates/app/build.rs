@@ -58,12 +58,14 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "CompanyName", "Gentle Shell"
-      VALUE "FileDescription", "Gentle Shell"
+      // Fork (fork_branding.rs): the Wise Code display name; the binary's
+      // internal name stays gentle-shell-gpui.
+      VALUE "CompanyName", "Wise Code"
+      VALUE "FileDescription", "Wise Code"
       VALUE "FileVersion", "{version}"
       VALUE "InternalName", "gentle-shell-gpui"
       VALUE "OriginalFilename", "gentle-shell-gpui.exe"
-      VALUE "ProductName", "Gentle Shell"
+      VALUE "ProductName", "Wise Code"
       VALUE "ProductVersion", "{version}"
       VALUE "LegalCopyright", "MIT License"
     END

@@ -1,5 +1,5 @@
 //! Render: the hero, the grouped checklist rows with their install log, the
-//! footer (or the embedded bar in Configuration) and the pixel rose.
+//! footer (or the embedded bar in Configuration) and the fork's mark.
 
 use crate::shared::button::ActionButton;
 use gpui_kit::assets::IconName;
@@ -12,7 +12,7 @@ use gpui_kit::*;
 use super::checks::{Tone, all_set, install_plan, is_ok, log_text, required_ok, status_text, tone};
 use super::{Mode, OnboardingEvent, OnboardingView};
 use crate::features::setup::{Check, Fix, Need, Status};
-use crate::shared::banner::pixel_rose;
+use crate::fork_branding;
 use crate::shared::language;
 use crate::shared::ui;
 use crate::shared::ui::ScrollArea as _;
@@ -45,10 +45,12 @@ impl OnboardingView {
             ),
         };
         let rose_size = if done { 88. } else { 56. };
-        let mark = div().flex().justify_center().child(pixel_rose(
-            rose_size,
-            if done { ui::success() } else { ui::petal() },
-        ));
+        // The fork's gold mark, where the pixel rose used to bloom. It has
+        // no ready/success tint of its own; the size still signals the step.
+        let mark = div()
+            .flex()
+            .justify_center()
+            .child(fork_branding::mark(rose_size));
         v_flex()
             .items_center()
             .gap_2()

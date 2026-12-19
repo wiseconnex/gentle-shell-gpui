@@ -10,7 +10,6 @@ use gpui_kit::*;
 
 use crate::features::onboarding::{OnboardingEvent, OnboardingView, Probe};
 use crate::features::setup;
-use crate::shared::banner::{self, BannerConfig};
 
 mod finale;
 mod view;
@@ -30,7 +29,6 @@ pub enum WelcomeEvent {
 
 pub struct WelcomeView {
     setup: Entity<OnboardingView>,
-    banner: BannerConfig,
     /// The intro played; showing the screen again (back from Providers)
     /// draws everything in place.
     intro_done: bool,
@@ -63,7 +61,6 @@ impl WelcomeView {
         });
         Self {
             setup,
-            banner: banner::read_config(&pi_rpc::resolve_homes().config),
             intro_done: false,
             focus: cx.focus_handle(),
             _subscriptions: subscriptions,

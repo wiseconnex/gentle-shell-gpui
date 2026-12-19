@@ -1103,7 +1103,7 @@ impl SessionView {
         let version = self.backend.version.clone().unwrap_or_default();
         let needs_sign_in =
             self.backend.is_ready() && self.models.loaded && self.models.available.is_empty();
-        // The banner is ~175px per unit of scale; shrink it to fit the pane.
+        // The hero lockup is ~55px wide per unit of scale; shrink it to fit the pane.
         let scale = ((self.pane_width.get() - 48.) / 175.).clamp(1.5, 4.0);
         v_flex()
             .w_full()
@@ -1112,8 +1112,7 @@ impl SessionView {
             .items_center()
             .gap_1()
             .pt(rems(80. / 16.))
-            .child(crate::shared::banner::banner(
-                self.banner,
+            .child(crate::fork_branding::hero_mark(
                 scale,
                 self.banner_reveal,
             ))
