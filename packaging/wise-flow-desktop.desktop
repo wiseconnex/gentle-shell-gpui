@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=wise flow
+GenericName=AI Coding Shell
+Comment=Desktop front-end for wise flow
+Exec=@EXEC@ %f
+Icon=wise-flow
+Terminal=false
+Categories=Development;IDE;
+Keywords=terminal;ai;agent;shell;
+StartupNotify=true
+StartupWMClass=dev.gentle-shell.gpui
