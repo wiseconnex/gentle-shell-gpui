@@ -33,6 +33,15 @@ mod identity;
 pub mod input_style;
 mod lifecycle;
 
+/// A conversation a tab's running backend had open at some moment: that
+/// backend, not kept alive, and the conversation and file it showed.
+pub(crate) struct RunningConversation {
+    pub(crate) file: PathBuf,
+    backend: state::WeakLink,
+    /// [`identity::Identity::shown`] then.
+    conversation: u64,
+}
+
 // A UI test can keep a real session view without launching an RPC process.
 #[cfg(test)]
 pub(crate) struct InertTestBackend(pub std::rc::Rc<std::cell::Cell<usize>>);
@@ -623,6 +632,8 @@ impl SessionView {
                     cx.stop_propagation();
                 }
             }),
+            // An action isn't told which key ran it; this comes right after.
+            cx.observe_keystrokes(|this, event, _, _| this.voice_key_pressed(event)),
             // Configuration › Agent UI changed: tell this tab's extension.
             crate::features::genui::mode::follow(cx, |this, _, cx| this.sync_genui_mode(cx)),
             // The diagram renderer was installed (or failed), or the theme
@@ -1068,7 +1079,7 @@ impl SessionView {
     /// Something was said here, a turn is running or a saved conversation
     /// is about to be resumed: moving this agent to another folder loses it.
     pub fn has_conversation(&self) -> bool {
-        self.transcript.running || !self.hero_shown() || self.backend.pending_session.is_some()
+        self.in_turn() || !self.hero_shown() || self.backend.pending_session.is_some()
     }
 
     /// A dialog (a question, a confirmation) waits for an answer.
@@ -1231,6 +1242,33 @@ impl SessionView {
             return None;
         }
         self.session_file.as_ref()
+    }
+
+    /// The conversation its running backend has open now, to ask later
+    /// whether it still does ([`Self::still_runs`]). `None` as in
+    /// [`Self::live_session_file`].
+    pub(crate) fn running_conversation(&self) -> Option<RunningConversation> {
+        Some(RunningConversation {
+            file: self.live_session_file()?.clone(),
+            backend: self.link()?.downgrade(),
+            conversation: self.identity.shown(),
+        })
+    }
+
+    /// Whether the same backend still has `running` open, with no switch to
+    /// another conversation asked of it since.
+    pub(crate) fn still_runs(&self, running: &RunningConversation) -> bool {
+        self.live_session_file() == Some(&running.file)
+            && self.link().is_some_and(|link| running.backend.is(&link))
+            && self.conversation() == running.conversation
+    }
+
+    /// The backend says it shows session `id`, kept in `file`, as its
+    /// `get_state` answer does: for tests of what a window does meanwhile.
+    #[cfg(all(test, unix))]
+    pub(crate) fn shows_for_test(&mut self, id: &str, file: PathBuf) {
+        self.identity.identified(id);
+        self.session_file = Some(file);
     }
 
     /// See the field: which conversation the tab shows, so the window can
@@ -1433,6 +1471,21 @@ impl SessionView {
         self.live.escape_down = true;
     }
 
+    /// An Esc typed here is about to close something open over this tab,
+    /// which keeps the keyboard: it settles as [`Self::escape_closed_over`]
+    /// says, and a first press armed before goes with it. False for a key
+    /// repeat, which closes nothing.
+    pub(crate) fn escape_closes_over(&mut self, cx: &mut Context<Self>) -> bool {
+        if self.live.escape_down {
+            return false;
+        }
+        self.escape_closed_over();
+        if self.live.escape_stop.reset() {
+            cx.notify();
+        }
+        true
+    }
+
     /// Whether an Esc counts as held here, and whether one closed something
     /// over this tab ([`Self::escape_closed_over`]).
     #[cfg(test)]
@@ -1532,9 +1585,18 @@ impl SessionView {
     }
 
     /// Any key but Esc, ahead of the key bindings: a pending first Esc
-    /// starts over (its hint goes) and the next Esc is a new press.
+    /// starts over (its hint goes) and the next Esc is a new press. An Esc
+    /// that closes a menu or picker here never reaches [`Self::abort`]: once
+    /// it has run, it counts as held too, until it comes up.
     fn escape_key(&mut self, keystroke: &Keystroke, cx: &mut Context<Self>) {
         if keystroke.key == "escape" && !keystroke.modifiers.modified() {
+            let closed = self.live.escape_closed;
+            let this = cx.weak_entity();
+            cx.defer(move |cx| {
+                let _ = this.update(cx, |this, _| {
+                    this.live.escape_down |= this.live.escape_closed != closed;
+                });
+            });
             return;
         }
         self.live.escape_down = false;
@@ -1694,7 +1756,7 @@ impl SessionView {
     fn on_key_up(&mut self, event: &KeyUpEvent, _: &mut Window, cx: &mut Context<Self>) {
         self.live.interrupt_held = false;
         self.live.escape_down = false;
-        if self.is_voice_key(&event.keystroke.key, cx) {
+        if self.is_voice_key(&event.keystroke.key) {
             self.release_voice_keys(cx);
         }
     }

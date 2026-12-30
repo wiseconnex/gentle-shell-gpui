@@ -936,25 +936,25 @@ impl Workspace {
             } else {
                 crate::cli::default_cwd()
             };
-            window.push_notification(
-                Notification::warning(format!(
-                    "{} {}. {} {} {} {}",
-                    language::text(cx, "workspace.restore.missing.prefix"),
-                    saved.cwd.display(),
-                    language::text(
-                        cx,
-                        match saved.kind {
-                            PaneKind::History => "workspace.restore.missing.git",
-                            PaneKind::Tower => "workspace.restore.missing.tower",
-                            _ => "workspace.restore.missing.terminal",
-                        }
-                    ),
-                    language::text(cx, "workspace.restore.missing.opened_in"),
-                    instead.display(),
-                    language::text(cx, "workspace.restore.missing.instead")
-                )),
-                cx,
-            );
+            let note = Notification::warning(format!(
+                "{} {}. {} {} {} {}",
+                language::text(cx, "workspace.restore.missing.prefix"),
+                saved.cwd.display(),
+                language::text(
+                    cx,
+                    match saved.kind {
+                        PaneKind::History => "workspace.restore.missing.git",
+                        PaneKind::Tower => "workspace.restore.missing.tower",
+                        _ => "workspace.restore.missing.terminal",
+                    }
+                ),
+                language::text(cx, "workspace.restore.missing.opened_in"),
+                instead.display(),
+                language::text(cx, "workspace.restore.missing.instead")
+            ));
+            // At launch the shown tab is restored while the window is being
+            // built, before it has the root that shows notifications.
+            window.defer(cx, move |window, cx| window.push_notification(note, cx));
             instead
         };
         let id = match saved.kind {
@@ -1811,7 +1811,10 @@ impl Workspace {
         panes
             .into_iter()
             .filter_map(|id| self.panes.get(&id))
-            .filter(|p| p.running || p.needs_you)
+            .filter(|p| {
+                let session = p.session.as_ref();
+                p.running || p.needs_you || session.is_some_and(|s| s.read(cx).in_turn())
+            })
             .filter(|p| {
                 p.session
                     .as_ref()
