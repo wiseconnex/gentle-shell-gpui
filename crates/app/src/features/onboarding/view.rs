@@ -200,6 +200,7 @@ impl OnboardingView {
         } else {
             match check.status {
                 Status::Ok(_) => "onboarding.chip.ready",
+                Status::Missing(_) if check.unchecked.is_some() => "onboarding.chip.unchecked",
                 Status::Missing(_) => "onboarding.chip.missing",
                 Status::Outdated(_) => "onboarding.chip.outdated",
                 Status::Failed(_) => "onboarding.chip.failed",
@@ -594,6 +595,8 @@ mod tests {
             need: Need::Required,
             status,
             fix: Fix::Auto,
+            subscriptions: Vec::new(),
+            unchecked: None,
         }
     }
 
